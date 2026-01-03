@@ -16,7 +16,9 @@ import java.io.PrintWriter;
                 RegisterAgentCommand.class,
                 ListCommandsCommand.class,
                 ExecuteCommand.class,
-                ExecuteWithAiCommand.class
+                ExecuteWithAiCommand.class,
+                RunInteractiveCommand.class,
+                TableCommand.class
         })
 public class AirMonitorCommands implements Runnable {
 

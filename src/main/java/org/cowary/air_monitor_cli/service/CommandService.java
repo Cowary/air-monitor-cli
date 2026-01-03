@@ -4,10 +4,9 @@ import io.micronaut.http.client.exceptions.HttpClientResponseException;
 import jakarta.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 import org.cowary.air_monitor_cli.api.CommandControllerApi;
-import org.cowary.air_monitor_cli.model.ApiRsCommandListRs;
-import org.cowary.air_monitor_cli.model.ApiRsCommandRs;
-import org.cowary.air_monitor_cli.model.CommandRq;
-import org.cowary.air_monitor_cli.model.ExecutionCommandRq;
+import org.cowary.air_monitor_cli.model.*;
+
+import java.util.List;
 
 @Slf4j
 @Singleton
@@ -50,6 +49,27 @@ public class CommandService {
             throw new RuntimeException("Failed to list commands", e);
         }
     }
+
+    public List<String> getListCommands() {
+        log.info("Listing all commands");
+        try {
+            var response = commandControllerApi.listCommands();
+            log.info("Commands listed successfully. Response: {}", response);
+            return response.getData()
+                    .getCommands()
+                    .stream()
+                    .map(CommandRs::getName)
+                    .toList();
+        } catch (HttpClientResponseException e) {
+            log.error("Client error while listing commands. Status: {}, Body: {}",
+                    e.getStatus(), e.getResponse().getBody(String.class), e);
+            throw new RuntimeException("Failed to list commands: " + e.getStatus(), e);
+        } catch (Exception e) {
+            log.error("Error while listing commands", e);
+            throw new RuntimeException("Failed to list commands", e);
+        }
+    }
+
 
     public String sendCommand(ExecutionCommandRq executionCommandRq) {
         log.info("Sending command: {}", executionCommandRq);

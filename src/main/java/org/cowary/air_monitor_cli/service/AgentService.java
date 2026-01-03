@@ -6,6 +6,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.cowary.air_monitor_cli.api.AgentControllerApi;
 import org.cowary.air_monitor_cli.model.RegisterDto;
 
+import java.util.List;
+
 @Slf4j
 @Singleton
 public class AgentService {
@@ -47,4 +49,21 @@ public class AgentService {
             throw new RuntimeException("Failed to list agents", e);
         }
     }
+
+    public List<String> getListAgents() {
+        log.info("Listing all agents");
+        try {
+            String response = agentControllerApi.callList();
+            log.info("Agents listed successfully. Response: {}", response);
+            return List.of(response);
+        } catch (HttpClientResponseException e) {
+            log.error("Client error while listing agents. Status: {}, Body: {}",
+                    e.getStatus(), e.getResponse().getBody(String.class), e);
+            throw new RuntimeException("Failed to list agents: " + e.getStatus(), e);
+        } catch (Exception e) {
+            log.error("Error while listing agents", e);
+            throw new RuntimeException("Failed to list agents", e);
+        }
+    }
+
 }
